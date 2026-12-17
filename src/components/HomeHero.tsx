@@ -1,65 +1,53 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { motion } from "framer-motion";
+import SpaceBackground from "./SpaceBackground";
 
 interface HomeHeroProps {
   revealed: boolean;
 }
 
 export default function HomeHero({ revealed }: HomeHeroProps) {
-  const [mousePos, setMousePos] = useState({ x: 50, y: 50 });
-
-  useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
-      setMousePos({
-        x: (e.clientX / window.innerWidth) * 100,
-        y: (e.clientY / window.innerHeight) * 100,
-      });
-    };
-
-    window.addEventListener("mousemove", handleMouseMove);
-    return () => window.removeEventListener("mousemove", handleMouseMove);
-  }, []);
-
   return (
-    <main className="relative flex min-h-screen w-full items-center justify-center overflow-hidden bg-[#030306]">
-      {/* Mouse-reactive ambient spotlight */}
+    <main className="relative flex min-h-screen w-full flex-col items-center justify-start overflow-hidden bg-[#020205] pt-20 sm:pt-24 md:pt-28">
+      {/* Live Animated Space Canvas (Stars, Nebulae, Ringed Planet, Spaceships) */}
+      <SpaceBackground />
+
+      {/* Subtle top vignette for crisp text readability */}
       <div
-        className="pointer-events-none absolute inset-0 transition-opacity duration-1000"
+        className="pointer-events-none fixed inset-x-0 top-0 z-[1] h-72"
         style={{
-          background: `radial-gradient(650px circle at ${mousePos.x}% ${mousePos.y}%, rgba(56, 189, 248, 0.11), transparent 65%)`,
+          background:
+            "linear-gradient(180deg, rgba(2,2,5,0.72) 0%, rgba(2,2,5,0.28) 60%, rgba(2,2,5,0) 100%)",
         }}
       />
 
-      {/* Subtle ambient deep-space nebula */}
-      <div className="animate-nebula pointer-events-none absolute h-[520px] w-[520px] rounded-full bg-indigo-600/10 blur-[140px]" />
-
-      {/* Subtle architectural grid overlay */}
-      <div
-        className="pointer-events-none absolute inset-0 opacity-[0.04]"
-        style={{
-          backgroundImage:
-            "linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px)",
-          backgroundSize: "64px 64px",
-        }}
-      />
-
-      {/* Home Page Content */}
-      <motion.div
-        className="relative z-10 px-6 text-center"
-        initial={{ opacity: 0, scale: 0.9, filter: "blur(10px)" }}
+      {/* Top Hero Header */}
+      <motion.header
+        className="relative z-10 flex max-w-4xl flex-col items-center px-6 text-center"
+        initial={{ opacity: 0, y: -18, filter: "blur(10px)" }}
         animate={
           revealed
-            ? { opacity: 1, scale: 1, filter: "blur(0px)" }
-            : { opacity: 0, scale: 0.9, filter: "blur(10px)" }
+            ? { opacity: 1, y: 0, filter: "blur(0px)" }
+            : { opacity: 0, y: -18, filter: "blur(10px)" }
         }
-        transition={{ duration: 0.95, ease: [0.16, 1, 0.3, 1], delay: 0.12 }}
+        transition={{ duration: 0.95, ease: [0.16, 1, 0.3, 1], delay: 0.1 }}
       >
-        <h1 className="chrome-text text-5xl font-extrabold tracking-[0.12em] uppercase sm:text-7xl md:text-8xl drop-shadow-[0_0_45px_rgba(125,211,252,0.2)]">
+        <h1 className="chrome-text text-5xl font-extrabold tracking-[0.12em] uppercase sm:text-7xl md:text-8xl drop-shadow-[0_0_45px_rgba(125,211,252,0.22)]">
           Mehul Sapra
         </h1>
-      </motion.div>
+
+        <motion.p
+          className="font-quote mt-5 max-w-2xl text-lg font-normal leading-relaxed tracking-tight text-slate-200/90 sm:mt-6 sm:text-2xl md:text-[1.7rem] drop-shadow-[0_2px_18px_rgba(0,0,0,0.85)]"
+          initial={{ opacity: 0, y: 12 }}
+          animate={revealed ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
+          transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1], delay: 0.32 }}
+        >
+          I build full-stack applications, AI systems,
+          <br className="hidden sm:inline" /> and autonomous simulations.
+        </motion.p>
+      </motion.header>
     </main>
   );
 }
