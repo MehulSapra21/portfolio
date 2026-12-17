@@ -81,10 +81,10 @@ export default function IntroSequence({
     window.addEventListener("resize", resize);
 
     // Ambient background stars
-    const stars: Star[] = Array.from({ length: 130 }, () => ({
+    const stars: Star[] = Array.from({ length: 140 }, () => ({
       x: Math.random() * width,
       y: Math.random() * height,
-      r: Math.random() * 1.4 + 0.3,
+      r: Math.random() * 1.5 + 0.3,
       alpha: Math.random() * 0.65 + 0.15,
       twinkleSpeed: Math.random() * 0.003 + 0.001,
       twinkleOffset: Math.random() * Math.PI * 2,
@@ -102,56 +102,67 @@ export default function IntroSequence({
     let doneTriggered = false;
 
     const LOAD_DURATION = 1000; // 1.0s exact loading bar
-    const SHOOT_DURATION = 360; // 0.36s comet flight
-    const IMPACT_HOLD = 170; // brief freeze/shake before split
+    const SHOOT_DURATION = 400; // 0.4s massive comet flight
+    const IMPACT_HOLD = 220; // heavier impact pause + shake
     const SPLIT_DURATION = 950; // curtains parting
 
     const startTime = performance.now();
 
     const spawnImpactVFX = (cx: number, cy: number) => {
-      flashAlpha = 0.95;
+      flashAlpha = 1.0;
 
-      // Dual expanding shockwave rings
+      const maxDim = Math.max(width, height);
+
+      // Triple expanding shockwave rings
       shockwaves.push(
         {
           x: cx,
           y: cy,
+          radius: 14,
+          maxRadius: maxDim * 0.85,
+          alpha: 1.0,
+          lineWidth: 9,
+          color: "125, 211, 252",
+        },
+        {
+          x: cx,
+          y: cy,
           radius: 8,
-          maxRadius: Math.max(width, height) * 0.55,
+          maxRadius: maxDim * 0.62,
           alpha: 0.95,
-          lineWidth: 4,
-          color: "165, 243, 252",
+          lineWidth: 5,
+          color: "255, 255, 255",
         },
         {
           x: cx,
           y: cy,
           radius: 4,
-          maxRadius: Math.max(width, height) * 0.38,
-          alpha: 0.8,
-          lineWidth: 2,
-          color: "255, 255, 255",
+          maxRadius: maxDim * 0.42,
+          alpha: 0.85,
+          lineWidth: 3,
+          color: "56, 189, 248",
         }
       );
 
-      // 115 high-velocity glowing sparks
-      for (let i = 0; i < 115; i++) {
-        const isSeamSpark = i < 35;
+      // 210 high-velocity sparks & plasma fragments
+      for (let i = 0; i < 210; i++) {
+        const isSeamSpark = i < 65;
         const angle = isSeamSpark
-          ? (Math.random() < 0.5 ? 0 : Math.PI) + (Math.random() - 0.5) * 0.22
+          ? (Math.random() < 0.5 ? 0 : Math.PI) + (Math.random() - 0.5) * 0.25
           : Math.random() * Math.PI * 2;
         const speed = isSeamSpark
-          ? Math.random() * 18 + 8
-          : Math.random() * 14 + 2.5;
+          ? Math.random() * 26 + 11
+          : Math.random() * 21 + 3.5;
 
         sparks.push({
           x: cx,
           y: cy,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed,
-          size: Math.random() * 2.6 + 1,
+          size: Math.random() * 3.8 + 1.2,
           alpha: 1,
-          decay: Math.random() * 0.014 + 0.01,
-          hue: Math.random() < 0.65 ? 192 : Math.random() < 0.85 ? 215 : 42,
+          decay: Math.random() * 0.012 + 0.008,
+          hue: Math.random() < 0.6 ? 192 : Math.random() < 0.85 ? 212 : 40,
           history: [],
         });
       }
@@ -167,7 +178,6 @@ export default function IntroSequence({
       // 1. Update timeline phases
       if (elapsed < LOAD_DURATION) {
         const t = Math.min(elapsed / LOAD_DURATION, 1);
-        // Smooth cubic ease-out for crisp visual feel
         const eased = 1 - Math.pow(1 - t, 3);
         setProgress(Math.round(eased * 100));
       } else if (elapsed < LOAD_DURATION + SHOOT_DURATION) {
@@ -212,113 +222,151 @@ export default function IntroSequence({
         }
       }
 
-      // Switch to additive blending for cinematic light/plasma VFX
+      // Additive blending for cinematic plasma/light VFX
       ctx.save();
       ctx.globalCompositeOperation = "lighter";
 
-      // 3. Draw Shooting Star during 'shooting' phase
+      // 3. Draw Larger Shooting Star during 'shooting' phase
       if (phaseRef.current === "shooting") {
         const shootT = Math.min(
           (elapsed - LOAD_DURATION) / SHOOT_DURATION,
           1
         );
-        // Accelerating meteor curve
-        const accel = Math.pow(shootT, 1.75);
+        const accel = Math.pow(shootT, 1.7);
 
-        const startX = width * 0.94;
-        const startY = height * 0.04;
+        const startX = width * 0.96;
+        const startY = height * 0.02;
         const currX = startX + (cx - startX) * accel;
         const currY = startY + (cy - startY) * accel;
 
         starTrail.push({ x: currX, y: currY });
-        if (starTrail.length > 26) starTrail.shift();
+        if (starTrail.length > 34) starTrail.shift();
 
-        // Spawn trailing embers
-        for (let i = 0; i < 3; i++) {
+        // Richer trailing embers
+        for (let i = 0; i < 6; i++) {
           sparks.push({
-            x: currX + (Math.random() - 0.5) * 6,
-            y: currY + (Math.random() - 0.5) * 6,
-            vx: (Math.random() - 0.5) * 2.5,
-            vy: (Math.random() - 0.5) * 2.5,
-            size: Math.random() * 1.8 + 0.6,
-            alpha: 0.9,
-            decay: 0.04,
-            hue: 195,
+            x: currX + (Math.random() - 0.5) * 16,
+            y: currY + (Math.random() - 0.5) * 16,
+            vx: (Math.random() - 0.5) * 3.8,
+            vy: (Math.random() - 0.5) * 3.8,
+            size: Math.random() * 2.6 + 0.9,
+            alpha: 0.95,
+            decay: 0.032,
+            hue: Math.random() < 0.75 ? 195 : 215,
             history: [],
           });
         }
 
-        // Tapered glowing plasma tail
+        // Thick, multi-layered plasma tail
         if (starTrail.length > 1) {
           for (let i = 1; i < starTrail.length; i++) {
             const ratio = i / starTrail.length;
             const prev = starTrail[i - 1];
             const curr = starTrail[i];
 
+            // Outer blue-cyan plasma halo
             ctx.beginPath();
             ctx.moveTo(prev.x, prev.y);
             ctx.lineTo(curr.x, curr.y);
-            ctx.strokeStyle = `rgba(125, 211, 252, ${ratio * 0.85})`;
-            ctx.lineWidth = ratio * 11;
+            ctx.strokeStyle = `rgba(56, 189, 248, ${ratio * 0.55})`;
+            ctx.lineWidth = ratio * 38;
             ctx.lineCap = "round";
             ctx.stroke();
 
+            // Mid electric cyan trail
+            ctx.beginPath();
+            ctx.moveTo(prev.x, prev.y);
+            ctx.lineTo(curr.x, curr.y);
+            ctx.strokeStyle = `rgba(125, 211, 252, ${ratio * 0.9})`;
+            ctx.lineWidth = ratio * 22;
+            ctx.lineCap = "round";
+            ctx.stroke();
+
+            // White-hot core
             ctx.beginPath();
             ctx.moveTo(prev.x, prev.y);
             ctx.lineTo(curr.x, curr.y);
             ctx.strokeStyle = `rgba(255, 255, 255, ${ratio})`;
-            ctx.lineWidth = ratio * 4;
+            ctx.lineWidth = ratio * 9.5;
             ctx.lineCap = "round";
             ctx.stroke();
           }
         }
 
-        // Blazing comet head
+        // Massive blazing comet head
         const headGlow = ctx.createRadialGradient(
           currX,
           currY,
           0,
           currX,
           currY,
-          44
+          92
         );
         headGlow.addColorStop(0, "rgba(255, 255, 255, 1)");
-        headGlow.addColorStop(0.25, "rgba(186, 230, 253, 0.95)");
-        headGlow.addColorStop(0.55, "rgba(56, 189, 248, 0.45)");
-        headGlow.addColorStop(1, "rgba(56, 189, 248, 0)");
+        headGlow.addColorStop(0.22, "rgba(224, 242, 254, 0.98)");
+        headGlow.addColorStop(0.45, "rgba(125, 211, 252, 0.7)");
+        headGlow.addColorStop(0.75, "rgba(14, 165, 233, 0.28)");
+        headGlow.addColorStop(1, "rgba(14, 165, 233, 0)");
 
         ctx.fillStyle = headGlow;
         ctx.beginPath();
-        ctx.arc(currX, currY, 44, 0, Math.PI * 2);
+        ctx.arc(currX, currY, 92, 0, Math.PI * 2);
         ctx.fill();
+
+        // Anamorphic horizontal flare across comet head
+        const flareGrad = ctx.createLinearGradient(
+          currX - 130,
+          currY,
+          currX + 130,
+          currY
+        );
+        flareGrad.addColorStop(0, "rgba(125, 211, 252, 0)");
+        flareGrad.addColorStop(0.35, "rgba(186, 230, 253, 0.55)");
+        flareGrad.addColorStop(0.5, "rgba(255, 255, 255, 0.95)");
+        flareGrad.addColorStop(0.65, "rgba(186, 230, 253, 0.55)");
+        flareGrad.addColorStop(1, "rgba(125, 211, 252, 0)");
+
+        ctx.strokeStyle = flareGrad;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(currX - 130, currY);
+        ctx.lineTo(currX + 130, currY);
+        ctx.stroke();
       }
 
-      // 4. Horizontal energy fracture line during impact
+      // 4. Heavier horizontal energy fracture beam during impact
       if (phaseRef.current === "impact") {
-        crackProgress = Math.min(crackProgress + 0.14, 1);
-        const halfSpan = (width * 0.55) * crackProgress;
+        crackProgress = Math.min(crackProgress + 0.16, 1);
+        const halfSpan = width * 0.65 * crackProgress;
 
-        const crackGrad = ctx.createLinearGradient(
+        const outerCrackGrad = ctx.createLinearGradient(
           cx - halfSpan,
           cy,
           cx + halfSpan,
           cy
         );
-        crackGrad.addColorStop(0, "rgba(56, 189, 248, 0)");
-        crackGrad.addColorStop(0.2, "rgba(125, 211, 252, 0.95)");
-        crackGrad.addColorStop(0.5, "rgba(255, 255, 255, 1)");
-        crackGrad.addColorStop(0.8, "rgba(125, 211, 252, 0.95)");
-        crackGrad.addColorStop(1, "rgba(56, 189, 248, 0)");
+        outerCrackGrad.addColorStop(0, "rgba(56, 189, 248, 0)");
+        outerCrackGrad.addColorStop(0.2, "rgba(56, 189, 248, 0.85)");
+        outerCrackGrad.addColorStop(0.5, "rgba(224, 242, 254, 1)");
+        outerCrackGrad.addColorStop(0.8, "rgba(56, 189, 248, 0.85)");
+        outerCrackGrad.addColorStop(1, "rgba(56, 189, 248, 0)");
 
-        ctx.strokeStyle = crackGrad;
-        ctx.lineWidth = 3;
+        ctx.strokeStyle = outerCrackGrad;
+        ctx.lineWidth = 14;
         ctx.beginPath();
         ctx.moveTo(cx - halfSpan, cy);
         ctx.lineTo(cx + halfSpan, cy);
         ctx.stroke();
+
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.95)";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(cx - halfSpan * 0.85, cy);
+        ctx.lineTo(cx + halfSpan * 0.85, cy);
+        ctx.stroke();
       }
 
-      // 5. Impact flash
+      // 5. Massive impact bloom flash
       if (flashAlpha > 0.01) {
         const flashGrad = ctx.createRadialGradient(
           cx,
@@ -326,28 +374,35 @@ export default function IntroSequence({
           0,
           cx,
           cy,
-          Math.max(width, height) * 0.48
+          Math.max(width, height) * 0.85
         );
         flashGrad.addColorStop(0, `rgba(255, 255, 255, ${flashAlpha})`);
-        flashGrad.addColorStop(0.3, `rgba(125, 211, 252, ${flashAlpha * 0.65})`);
+        flashGrad.addColorStop(
+          0.25,
+          `rgba(186, 230, 253, ${flashAlpha * 0.85})`
+        );
+        flashGrad.addColorStop(
+          0.55,
+          `rgba(56, 189, 248, ${flashAlpha * 0.42})`
+        );
         flashGrad.addColorStop(1, "rgba(14, 165, 233, 0)");
 
         ctx.fillStyle = flashGrad;
         ctx.fillRect(0, 0, width, height);
-        flashAlpha *= 0.86;
+        flashAlpha *= 0.89;
       }
 
       // 6. Expanding shockwaves
       for (let i = shockwaves.length - 1; i >= 0; i--) {
         const sw = shockwaves[i];
-        sw.radius += (sw.maxRadius - sw.radius) * 0.14;
-        sw.alpha *= 0.91;
-        sw.lineWidth *= 0.95;
+        sw.radius += (sw.maxRadius - sw.radius) * 0.13;
+        sw.alpha *= 0.92;
+        sw.lineWidth *= 0.96;
 
         ctx.beginPath();
         ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
         ctx.strokeStyle = `rgba(${sw.color}, ${sw.alpha})`;
-        ctx.lineWidth = Math.max(sw.lineWidth, 0.5);
+        ctx.lineWidth = Math.max(sw.lineWidth, 0.6);
         ctx.stroke();
 
         if (sw.alpha < 0.02) shockwaves.splice(i, 1);
@@ -357,12 +412,12 @@ export default function IntroSequence({
       for (let i = sparks.length - 1; i >= 0; i--) {
         const p = sparks[i];
         p.history.push({ x: p.x, y: p.y });
-        if (p.history.length > 6) p.history.shift();
+        if (p.history.length > 8) p.history.shift();
 
         p.x += p.vx;
         p.y += p.vy;
-        p.vx *= 0.965;
-        p.vy = p.vy * 0.965 + 0.06; // subtle gravity + drag
+        p.vx *= 0.962;
+        p.vy = p.vy * 0.962 + 0.07;
         p.alpha -= p.decay;
 
         if (p.alpha <= 0) {
@@ -376,15 +431,15 @@ export default function IntroSequence({
           for (let j = 1; j < p.history.length; j++) {
             ctx.lineTo(p.history[j].x, p.history[j].y);
           }
-          ctx.strokeStyle = `hsla(${p.hue}, 95%, 75%, ${p.alpha * 0.7})`;
+          ctx.strokeStyle = `hsla(${p.hue}, 95%, 75%, ${p.alpha * 0.78})`;
           ctx.lineWidth = p.size;
           ctx.lineCap = "round";
           ctx.stroke();
         }
 
-        ctx.fillStyle = `hsla(${p.hue}, 100%, 92%, ${p.alpha})`;
+        ctx.fillStyle = `hsla(${p.hue}, 100%, 94%, ${p.alpha})`;
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size * 0.85, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, p.size * 0.9, 0, Math.PI * 2);
         ctx.fill();
       }
 
@@ -406,7 +461,6 @@ export default function IntroSequence({
   const isImpact = phase === "impact";
   const isSplitting = phase === "splitting" || phase === "done";
 
-  // Shared content rendered inside both the top and bottom split panels
   const renderIntroContent = () => (
     <div className="relative flex h-full w-full flex-col items-center justify-center bg-[#04040a]">
       {/* Subtle cosmic radial glow behind name */}
@@ -439,18 +493,19 @@ export default function IntroSequence({
 
   return (
     <div className="fixed inset-0 z-50 overflow-hidden pointer-events-none">
-      {/* Camera-shake wrapper on impact */}
+      {/* Stronger camera-shake + impact punch-zoom */}
       <motion.div
         className="relative h-full w-full"
         animate={
           isImpact
             ? {
-                x: [0, -10, 9, -6, 5, 0],
-                y: [0, 6, -6, 4, -3, 0],
+                x: [0, -18, 16, -13, 10, -6, 4, 0],
+                y: [0, 12, -12, 9, -7, 4, -2, 0],
+                scale: [1, 1.035, 0.99, 1.015, 1],
               }
-            : { x: 0, y: 0 }
+            : { x: 0, y: 0, scale: 1 }
         }
-        transition={{ duration: 0.17, ease: "easeInOut" }}
+        transition={{ duration: 0.22, ease: "easeInOut" }}
       >
         {/* TOP HALF PANEL */}
         <motion.div
@@ -466,7 +521,7 @@ export default function IntroSequence({
           {renderIntroContent()}
           {/* Glowing bottom fracture edge */}
           <div
-            className={`absolute left-0 right-0 top-1/2 h-[2px] -translate-y-full bg-gradient-to-r from-transparent via-cyan-300 to-transparent shadow-[0_0_24px_rgba(125,211,252,1)] transition-opacity duration-150 ${
+            className={`absolute left-0 right-0 top-1/2 h-[3px] -translate-y-full bg-gradient-to-r from-transparent via-cyan-200 to-transparent shadow-[0_0_32px_rgba(125,211,252,1)] transition-opacity duration-150 ${
               isImpact || isSplitting ? "opacity-100" : "opacity-0"
             }`}
           />
@@ -486,7 +541,7 @@ export default function IntroSequence({
           {renderIntroContent()}
           {/* Glowing top fracture edge */}
           <div
-            className={`absolute left-0 right-0 top-1/2 h-[2px] bg-gradient-to-r from-transparent via-cyan-300 to-transparent shadow-[0_0_24px_rgba(125,211,252,1)] transition-opacity duration-150 ${
+            className={`absolute left-0 right-0 top-1/2 h-[3px] bg-gradient-to-r from-transparent via-cyan-200 to-transparent shadow-[0_0_32px_rgba(125,211,252,1)] transition-opacity duration-150 ${
               isImpact || isSplitting ? "opacity-100" : "opacity-0"
             }`}
           />
