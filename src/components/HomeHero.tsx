@@ -2,7 +2,6 @@
 
 import React from "react";
 import { motion } from "framer-motion";
-import SpaceBackground from "./SpaceBackground";
 
 interface HomeHeroProps {
   revealed: boolean;
@@ -10,13 +9,10 @@ interface HomeHeroProps {
 
 export default function HomeHero({ revealed }: HomeHeroProps) {
   return (
-    <main className="relative flex min-h-screen w-full flex-col items-center justify-start overflow-hidden bg-[#020205] pt-20 sm:pt-24 md:pt-28">
-      {/* Live Animated Space Canvas (Stars, Nebulae, Ringed Planet, Spaceships) */}
-      <SpaceBackground />
-
+    <section className="relative z-10 flex h-screen min-h-screen w-full flex-col items-center justify-start overflow-hidden pt-20 sm:pt-24 md:pt-28">
       {/* Subtle top vignette for crisp text readability */}
       <div
-        className="pointer-events-none fixed inset-x-0 top-0 z-[1] h-72"
+        className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-72"
         style={{
           background:
             "linear-gradient(180deg, rgba(2,2,5,0.72) 0%, rgba(2,2,5,0.28) 60%, rgba(2,2,5,0) 100%)",
@@ -48,6 +44,6 @@ export default function HomeHero({ revealed }: HomeHeroProps) {
           <br className="hidden sm:inline" /> and autonomous simulations.
         </motion.p>
       </motion.header>
-    </main>
+    </section>
   );
 }
